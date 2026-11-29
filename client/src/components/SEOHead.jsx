@@ -21,13 +21,16 @@ function getCanonicalUrl(value, pathname, page) {
   }
 }
 
-function getExplicitCanonicalUrl(value) {
+function getExplicitCanonicalUrl(value, page) {
   if (!value) return ''
 
   try {
     const url = new URL(value, SITE_URL)
     if (url.origin !== SITE_URL) return ''
-    if (!/^\/tour\/[a-z0-9]+(?:-[a-z0-9]+)*\/?$/.test(url.pathname)) return ''
+    const isTourCanonical = /^\/tour\/[a-z0-9]+(?:-[a-z0-9]+)*\/?$/.test(url.pathname)
+    const isBlogCanonical = page.startsWith('blog-') &&
+      /^\/blog\/[a-z0-9]+(?:-[a-z0-9]+)*\/?$/.test(url.pathname)
+    if (!isTourCanonical && !isBlogCanonical) return ''
     return `${SITE_URL}${url.pathname.replace(/\/$/, '')}`
   } catch {
     return ''
@@ -80,40 +83,40 @@ export default function SEOHead({
   useEffect(() => {
     let active = true
     const fallback = { title, description, image, noindex, canonical }
-    const tourSeo = seo && typeof seo === 'object' ? seo : {}
-    const tourMetaTitle = getSeoText(tourSeo.metaTitle)
-    const tourMetaDescription = getSeoText(tourSeo.metaDescription)
-    const tourOgTitle = getSeoText(tourSeo.ogTitle)
-    const tourOgDescription = getSeoText(tourSeo.ogDescription)
-    const tourOgImage = getSeoText(tourSeo.ogImage)
-    const tourIndexing = tourSeo.indexing === 'index' || tourSeo.indexing === 'noindex'
-      ? tourSeo.indexing
+    const individualSeo = seo && typeof seo === 'object' ? seo : {}
+    const individualMetaTitle = getSeoText(individualSeo.metaTitle)
+    const individualMetaDescription = getSeoText(individualSeo.metaDescription)
+    const individualOgTitle = getSeoText(individualSeo.ogTitle)
+    const individualOgDescription = getSeoText(individualSeo.ogDescription)
+    const individualOgImage = getSeoText(individualSeo.ogImage)
+    const individualIndexing = individualSeo.indexing === 'index' || individualSeo.indexing === 'noindex'
+      ? individualSeo.indexing
       : ''
 
     function applyMetadata(settings = {}) {
-      const resolvedTitle = tourMetaTitle || getSeoText(settings.metaTitle) || fallback.title
-      const resolvedDescription = tourMetaDescription ||
+      const resolvedTitle = individualMetaTitle || getSeoText(settings.metaTitle) || fallback.title
+      const resolvedDescription = individualMetaDescription ||
         getSeoText(settings.metaDescription) ||
         getSeoText(fallback.description) ||
         DEFAULT_DESCRIPTION
-      const explicitCanonical = getExplicitCanonicalUrl(fallback.canonical)
+      const explicitCanonical = getExplicitCanonicalUrl(fallback.canonical, page)
       const resolvedCanonical = explicitCanonical || getCanonicalUrl(
         settings.canonicalUrl || fallback.canonical,
         window.location.pathname,
         page
       )
-      const resolvedOgTitle = tourOgTitle ||
+      const resolvedOgTitle = individualOgTitle ||
         getSeoText(settings.ogTitle) ||
         resolvedTitle
-      const resolvedOgDescription = tourOgDescription ||
+      const resolvedOgDescription = individualOgDescription ||
         getSeoText(settings.ogDescription) ||
         resolvedDescription
       const resolvedImage = getAbsoluteImageUrl(
-        tourOgImage ||
+        individualOgImage ||
         getSeoText(settings.ogImage) ||
         fallback.image
       )
-      const resolvedIndexing = tourIndexing ||
+      const resolvedIndexing = individualIndexing ||
         (settings.indexing === 'index' || settings.indexing === 'noindex' ? settings.indexing : '') ||
         (fallback.noindex ? 'noindex' : 'index')
       const robots = resolvedIndexing === 'noindex'

@@ -11,6 +11,14 @@ function getImageUrl(path, width = 1400) {
   return resolveImageUrl(typeof path === 'string' && path.trim() ? path : 'placeholder.jpg', width)
 }
 
+function getPlainTextContent(content) {
+  return new DOMParser()
+    .parseFromString(sanitizeRichText(content || ''), 'text/html')
+    .body.textContent
+    .replace(/\s+/g, ' ')
+    .trim()
+}
+
 function serializeNode(node) {
   if (node.nodeType === 1) return node.outerHTML
   return String(node.textContent || '')
@@ -73,6 +81,8 @@ export default function BlogDetail(){
 
   const imageUrl = getImageUrl(blog.thumb)
   const content = sanitizeRichText(blog.content || '')
+  const contentDescription = getPlainTextContent(blog.content)
+  const blogSlug = blog.slug || getBlogSlug(blog.title)
   const articleImages = Array.isArray(blog.articleImages)
     ? blog.articleImages.filter(Boolean).map(image => getImageUrl(image, 1000))
     : []
@@ -81,7 +91,14 @@ export default function BlogDetail(){
 
   return (
     <>
-      <SEOHead page={`blog-${slug}`} title={`${blog.title} | Batuwa Trip`} description={blog.excerpt || blog.title} image={blog.thumb} />
+      <SEOHead
+        page={`blog-${slug}`}
+        title={`${blog.title} | Batuwa Trip`}
+        description={blog.excerpt || contentDescription || blog.title}
+        image={blog.thumb}
+        canonical={`/blog/${blogSlug}`}
+        seo={blog.seo}
+      />
       <div className="subpage-page blog-detail-page">
         <article className="blog-detail">
           <header

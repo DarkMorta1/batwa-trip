@@ -62,10 +62,10 @@ function buildSitemap(tours, blogs, seoSettings) {
   }
 
   for (const blog of blogs) {
-    if (blog.status && blog.status !== 'published') continue
+    if (blog.seo?.indexing === 'noindex') continue
     const slug = blog.slug || slugify(blog.title)
     if (/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug)) {
-      candidates.push({ path: `/blog/${slug}`, page: `blog-${slug}` })
+      candidates.push({ path: `/blog/${slug}`, page: `blog-${slug}`, updatedAt: blog.updatedAt })
     }
   }
 

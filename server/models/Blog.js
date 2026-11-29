@@ -9,6 +9,16 @@ function slugifyTitle(title = '') {
     .replace(/^-+|-+$/g, '') || 'blog'
 }
 
+const BlogSEOSchema = new mongoose.Schema({
+  metaTitle: { type: String, default: '' },
+  metaDescription: { type: String, default: '' },
+  focusKeyword: { type: String, default: '' },
+  ogTitle: { type: String, default: '' },
+  ogDescription: { type: String, default: '' },
+  ogImage: { type: String, default: '' },
+  indexing: { type: String, enum: ['index', 'noindex'] }
+}, { _id: false })
+
 const BlogSchema = new mongoose.Schema({
   title: { type: String, required: true, trim: true },
   slug: { type: String, unique: true, sparse: true },
@@ -17,7 +27,8 @@ const BlogSchema = new mongoose.Schema({
   articleImages: { type: [String], default: [] },
   date: { type: String, default: '' },
   author: { type: String, default: '' },
-  content: { type: String, default: '' }
+  content: { type: String, default: '' },
+  seo: { type: BlogSEOSchema, default: undefined }
 }, { timestamps: true })
 
 BlogSchema.pre('validate', async function(next) {
@@ -35,6 +46,27 @@ BlogSchema.pre('validate', async function(next) {
     this.slug = slug
   }
 
+  next()
+})
+
+BlogSchema.pre('findOneAndUpdate', function(next) {
+  const update = this.getUpdate()
+  if (!update) return next()
+
+  const expandSeo = target => {
+    if (!target || typeof target !== 'object' || Array.isArray(target) || !target.seo ||
+      typeof target.seo !== 'object' || Array.isArray(target.seo)) {
+      return
+    }
+
+    Object.entries(target.seo).forEach(([key, value]) => {
+      target[`seo.${key}`] = value
+    })
+    delete target.seo
+  }
+
+  expandSeo(update.$set)
+  expandSeo(update)
   next()
 })
 

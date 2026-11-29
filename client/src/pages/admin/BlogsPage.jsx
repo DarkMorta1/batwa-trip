@@ -8,6 +8,16 @@ import RichTextEditor from '../../components/RichTextEditor'
 import { useToast } from '../../hooks/useToast'
 import { apiRequest, API, authHeaders } from '../../utils/api'
 
+const EMPTY_BLOG_SEO = {
+  metaTitle: '',
+  metaDescription: '',
+  focusKeyword: '',
+  ogTitle: '',
+  ogDescription: '',
+  ogImage: '',
+  indexing: 'index'
+}
+
 export default function BlogsPage() {
   const { toasts, showToast, removeToast } = useToast()
   const [blogs, setBlogs] = useState([])
@@ -15,6 +25,8 @@ export default function BlogsPage() {
   const [showModal, setShowModal] = useState(false)
   const [showDeleteModal, setShowDeleteModal] = useState(false)
   const [selectedBlog, setSelectedBlog] = useState(null)
+  const [seoData, setSeoData] = useState({ ...EMPTY_BLOG_SEO })
+  const [changedSeoFields, setChangedSeoFields] = useState({})
   const [formData, setFormData] = useState({
     title: '',
     excerpt: '',
@@ -103,8 +115,14 @@ export default function BlogsPage() {
     })
   }
 
+  function updateSeoField(field, value) {
+    setSeoData(current => ({ ...current, [field]: value }))
+    setChangedSeoFields(current => ({ ...current, [field]: true }))
+  }
+
   function openEditModal(blog = null) {
     if (blog) {
+      const existingSeo = blog.seo || {}
       setFormData({
         title: blog.title || '',
         excerpt: blog.excerpt || '',
@@ -113,6 +131,11 @@ export default function BlogsPage() {
         date: blog.date || new Date().toISOString().split('T')[0],
         author: blog.author || '',
         content: blog.content || ''
+      })
+      setSeoData({
+        ...EMPTY_BLOG_SEO,
+        ...existingSeo,
+        indexing: existingSeo.indexing === 'noindex' ? 'noindex' : 'index'
       })
       setSelectedBlog(blog)
     } else {
@@ -125,8 +148,10 @@ export default function BlogsPage() {
         author: '',
         content: ''
       })
+      setSeoData({ ...EMPTY_BLOG_SEO })
       setSelectedBlog(null)
     }
+    setChangedSeoFields({})
     setShowModal(true)
   }
 
@@ -143,6 +168,16 @@ export default function BlogsPage() {
       }
 
       const blogData = { ...formData }
+      const changedSeoData = Object.keys(changedSeoFields).reduce((seoUpdate, field) => {
+        if (changedSeoFields[field]) {
+          seoUpdate[field] = seoData[field]
+        }
+        return seoUpdate
+      }, {})
+
+      if (Object.keys(changedSeoData).length > 0) {
+        blogData.seo = changedSeoData
+      }
 
       if (selectedBlog) {
         await apiRequest(`/api/blogs/${selectedBlog._id}`, {
@@ -641,6 +676,101 @@ export default function BlogsPage() {
                 </div>
               )}
             </div>
+
+            <details
+              style={{ padding: '16px', border: '1px solid #e5e7eb', borderRadius: '10px', background: '#f9fafb' }}
+            >
+              <summary style={{ cursor: 'pointer', fontSize: '16px', fontWeight: '700', color: '#111827' }}>
+                SEO Settings
+              </summary>
+              <p style={{ margin: '12px 0 16px', color: '#6b7280', fontSize: '13px' }}>
+                SEO fields are optional. Leave them unchanged to use automatic defaults or generic SEO settings.
+              </p>
+
+              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '16px' }}>
+                <div className="admin-form-group">
+                  <label className="admin-label">
+                    SEO Title <span style={{ fontWeight: 400 }}>({seoData.metaTitle.length}/60)</span>
+                  </label>
+                  <input
+                    type="text"
+                    value={seoData.metaTitle}
+                    onChange={e => updateSeoField('metaTitle', e.target.value)}
+                    className="admin-input"
+                    placeholder="Custom title for search engines"
+                  />
+                </div>
+
+                <div className="admin-form-group">
+                  <label className="admin-label">Focus Keyword</label>
+                  <input
+                    type="text"
+                    value={seoData.focusKeyword}
+                    onChange={e => updateSeoField('focusKeyword', e.target.value)}
+                    className="admin-input"
+                    placeholder="Main phrase people may search for"
+                  />
+                </div>
+
+                <div className="admin-form-group" style={{ gridColumn: '1 / -1' }}>
+                  <label className="admin-label">
+                    Meta Description <span style={{ fontWeight: 400 }}>({seoData.metaDescription.length}/160)</span>
+                  </label>
+                  <textarea
+                    value={seoData.metaDescription}
+                    onChange={e => updateSeoField('metaDescription', e.target.value)}
+                    rows={3}
+                    className="admin-textarea"
+                    placeholder="Short summary for search engine results"
+                  />
+                </div>
+
+                <div className="admin-form-group">
+                  <label className="admin-label">Open Graph Title</label>
+                  <input
+                    type="text"
+                    value={seoData.ogTitle}
+                    onChange={e => updateSeoField('ogTitle', e.target.value)}
+                    className="admin-input"
+                    placeholder="Title for social media sharing"
+                  />
+                </div>
+
+                <div className="admin-form-group">
+                  <label className="admin-label">Open Graph Image URL</label>
+                  <input
+                    type="text"
+                    value={seoData.ogImage}
+                    onChange={e => updateSeoField('ogImage', e.target.value)}
+                    className="admin-input"
+                    placeholder="/images/blog-social-image.jpg"
+                  />
+                </div>
+
+                <div className="admin-form-group" style={{ gridColumn: '1 / -1' }}>
+                  <label className="admin-label">Open Graph Description</label>
+                  <textarea
+                    value={seoData.ogDescription}
+                    onChange={e => updateSeoField('ogDescription', e.target.value)}
+                    rows={3}
+                    className="admin-textarea"
+                    placeholder="Description for social media sharing"
+                  />
+                </div>
+
+                <div className="admin-form-group" style={{ gridColumn: '1 / -1' }}>
+                  <label className="admin-label">Search visibility</label>
+                  <select
+                    value={seoData.indexing}
+                    onChange={e => updateSeoField('indexing', e.target.value)}
+                    className="admin-select"
+                  >
+                    <option value="index">Index</option>
+                    <option value="noindex">Noindex</option>
+                  </select>
+                </div>
+              </div>
+            </details>
 
             <div className="admin-form-group">
               <label className="admin-label">Content</label>
