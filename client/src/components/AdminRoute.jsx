@@ -57,6 +57,6 @@ export default function AdminRoute({ children }) {
     )
   }
 
-  return authorized ? children : <Navigate to="/admin/login" replace />
+  return authorized ? children : <Navigate to="/pukar-admin/login" replace />
 }
 

@@ -11,7 +11,7 @@ export default function AdminBlogs(){
   const [msg, setMsg] = useState('')
 
   useEffect(()=>{
-    if (!localStorage.getItem('admin_token')) return nav('/admin/login')
+    if (!localStorage.getItem('admin_token')) return nav('/pukar-admin/login')
     fetch(`${API}/api/blogs`).then(r=>r.json()).then(setBlogs)
   }, [])
 

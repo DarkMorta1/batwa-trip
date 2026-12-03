@@ -111,7 +111,7 @@ export default function SEOSettingsPage() {
           <p className="admin-page-subtitle">Configure SEO for all pages</p>
         </div>
 
-        <div style={{ display: 'grid', gridTemplateColumns: '250px 1fr', gap: '24px' }}>
+        <div className="admin-seo-layout">
           {/* Page Selector */}
           <div className="admin-card">
             <h3 style={{ fontSize: '16px', fontWeight: '600', marginBottom: '16px' }}>Pages</h3>

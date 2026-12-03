@@ -22,7 +22,7 @@ export default function AdminLogin() {
       if (!res.ok) throw new Error(data.message || 'Login failed')
       // store token in localStorage for admin routes
       localStorage.setItem('admin_token', data.token)
-      nav('/admin')
+      nav('/pukar-admin')
     } catch (err) {
       setError(err.message)
     }

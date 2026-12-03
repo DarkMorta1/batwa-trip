@@ -96,7 +96,7 @@ function BottomNav() {
 
 export default function App() {
   const location = useLocation()
-  const isAdminRoute = location.pathname.startsWith('/admin')
+  const isAdminRoute = location.pathname === '/pukar-admin' || location.pathname.startsWith('/pukar-admin/')
   const isBlogDetailRoute = location.pathname.startsWith('/blog/')
 
   // Admin routes don't show public header/nav
@@ -105,20 +105,20 @@ export default function App() {
       <>
         <SEOHead page="admin" title="Admin | Batuwa Trip" noindex />
         <Routes>
-        <Route path="/admin/login" element={<AdminLogin />} />
-        <Route path="/admin" element={<AdminRoute><ToursPage /></AdminRoute>} />
-        <Route path="/admin/tours" element={<AdminRoute><ToursPage /></AdminRoute>} />
-        <Route path="/admin/blogs" element={<AdminRoute><BlogsPage /></AdminRoute>} />
-        <Route path="/admin/reviews" element={<AdminRoute><ReviewsPage /></AdminRoute>} />
-        <Route path="/admin/vouchers" element={<AdminRoute><VouchersPage /></AdminRoute>} />
-        <Route path="/admin/banner" element={<AdminRoute><BannerSettingsPage /></AdminRoute>} />
-        <Route path="/admin/content" element={<AdminRoute><ContentManagementPage /></AdminRoute>} />
-        <Route path="/admin/media" element={<AdminRoute><MediaLibraryPage /></AdminRoute>} />
-        <Route path="/admin/seo" element={<AdminRoute><SEOSettingsPage /></AdminRoute>} />
-        <Route path="/admin/theme" element={<AdminRoute><ThemeSettingsPage /></AdminRoute>} />
-        <Route path="/admin/settings" element={<AdminRoute><SettingsPage /></AdminRoute>} />
-        <Route path="/admin/activity" element={<AdminRoute><ActivityLogsPage /></AdminRoute>} />
-        <Route path="/admin/about" element={<AdminRoute><AboutUsPage /></AdminRoute>} />
+        <Route path="/pukar-admin/login" element={<AdminLogin />} />
+        <Route path="/pukar-admin" element={<AdminRoute><ToursPage /></AdminRoute>} />
+        <Route path="/pukar-admin/tours" element={<AdminRoute><ToursPage /></AdminRoute>} />
+        <Route path="/pukar-admin/blogs" element={<AdminRoute><BlogsPage /></AdminRoute>} />
+        <Route path="/pukar-admin/reviews" element={<AdminRoute><ReviewsPage /></AdminRoute>} />
+        <Route path="/pukar-admin/vouchers" element={<AdminRoute><VouchersPage /></AdminRoute>} />
+        <Route path="/pukar-admin/banner" element={<AdminRoute><BannerSettingsPage /></AdminRoute>} />
+        <Route path="/pukar-admin/content" element={<AdminRoute><ContentManagementPage /></AdminRoute>} />
+        <Route path="/pukar-admin/media" element={<AdminRoute><MediaLibraryPage /></AdminRoute>} />
+        <Route path="/pukar-admin/seo" element={<AdminRoute><SEOSettingsPage /></AdminRoute>} />
+        <Route path="/pukar-admin/theme" element={<AdminRoute><ThemeSettingsPage /></AdminRoute>} />
+        <Route path="/pukar-admin/settings" element={<AdminRoute><SettingsPage /></AdminRoute>} />
+        <Route path="/pukar-admin/activity" element={<AdminRoute><ActivityLogsPage /></AdminRoute>} />
+        <Route path="/pukar-admin/about" element={<AdminRoute><AboutUsPage /></AdminRoute>} />
         </Routes>
       </>
     )

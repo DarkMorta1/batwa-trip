@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react'
+import React, { useEffect, useId, useRef, useState } from 'react'
 import { useParams, useNavigate } from 'react-router-dom'
 import Gallery from '../components/Gallery'
 import { sanitizeRichText, hasRichTextContent } from '../components/RichTextEditor'
@@ -8,6 +8,64 @@ import SEOHead from '../components/SEOHead'
 import { getImageUrl } from '../utils/imageUrl'
 
 const API = import.meta.env.VITE_API_URL || 'http://localhost:4000'
+
+function TourAccordion({
+  title,
+  children,
+  className = '',
+  headingLevel = 'h3',
+  defaultExpanded = false,
+  leading = null,
+  ariaLabel
+}) {
+  const [expanded, setExpanded] = useState(defaultExpanded)
+  const panelId = useId()
+  const panelRef = useRef(null)
+  const Heading = headingLevel
+
+  const classes = ['tour-accordion', className, expanded && 'tour-accordion--open']
+    .filter(Boolean)
+    .join(' ')
+
+  useEffect(() => {
+    if (panelRef.current) {
+      panelRef.current.inert = !expanded
+    }
+  }, [expanded])
+
+  return (
+    <section className={classes}>
+      <Heading className="tour-accordion__heading">
+        <button
+          className="tour-accordion__trigger"
+          type="button"
+          aria-expanded={expanded}
+          aria-controls={panelId}
+          aria-label={ariaLabel}
+          onClick={() => setExpanded(open => !open)}
+        >
+          <span className="tour-accordion__label">
+            {leading}
+            <span className="tour-accordion__title">{title}</span>
+          </span>
+          <svg className="tour-accordion__chevron" viewBox="0 0 20 20" aria-hidden="true">
+            <path d="m5 7.5 5 5 5-5" />
+          </svg>
+        </button>
+      </Heading>
+      <div
+        ref={panelRef}
+        className={`tour-accordion__panel${expanded ? ' tour-accordion__panel--open' : ''}`}
+        id={panelId}
+        aria-hidden={!expanded}
+      >
+        <div className="tour-accordion__body">
+          <div className="tour-accordion__body-inner">{children}</div>
+        </div>
+      </div>
+    </section>
+  )
+}
 
 function getPlainTextExcerpt(value = '', maxLength = 160) {
   if (typeof value !== 'string' || !value.trim()) return ''
@@ -108,12 +166,15 @@ export default function Tour(){
   const belowImagesSections = furtherInfoSections.filter(section => section.displayPosition !== 'below-description')
 
   const renderFurtherInfoSection = (section, index) => (
-    <div key={section.id || index} style={{ marginBottom: '24px' }}>
-      {section.title && <h4 style={{ marginBottom: '12px' }}>{section.title}</h4>}
+    <TourAccordion
+      key={`${slug}-${section.id || index}`}
+      title={section.title || `Section ${index + 1}`}
+      headingLevel="h4"
+    >
       {hasRichTextContent(section.content) && (
         <div className="tour-rich-text" dangerouslySetInnerHTML={{ __html: sanitizeRichText(section.content) }} />
       )}
-    </div>
+    </TourAccordion>
   )
 
   return (
@@ -126,7 +187,7 @@ export default function Tour(){
         seo={tour.seo}
         canonical={canonicalUrl}
       />
-      <div className="tour-page">
+      <div className="tour-page" key={slug}>
       <div className="subpage-container__back"><BackButton onClick={() => nav('/')} /></div>
 
       <div className="tour-hero" style={{backgroundImage:`url("${getImageUrl(tour.img, 1200)}")`}}>
@@ -154,71 +215,54 @@ export default function Tour(){
           
           {/* Day-wise Itinerary */}
           {tour.itinerary && tour.itinerary.length > 0 && (
-            <>
-              <h3 style={{ marginTop: '32px', marginBottom: '20px' }}>Tour Itinerary</h3>
-              <div className="itinerary-timeline" style={{ marginBottom: '32px' }}>
+            <TourAccordion
+              title="Tour Itinerary"
+              className="tour-accordion--itinerary"
+              defaultExpanded
+            >
+              <div className="itinerary-timeline">
                 {tour.itinerary
+                  .slice()
                   .sort((a, b) => (a.dayNumber || a.day || 0) - (b.dayNumber || b.day || 0))
-                  .map((day, index) => (
-                    <div key={index} className="itinerary-day" style={{
-                      marginBottom: '24px',
-                      padding: '20px',
-                      background: '#fff',
-                      borderRadius: '12px',
-                      boxShadow: '0 2px 8px rgba(0,0,0,0.1)',
-                      borderLeft: '4px solid #3f51b5',
-                      position: 'relative'
-                    }}>
-                      <div className="itinerary-day-content" style={{ display: 'flex', alignItems: 'flex-start', gap: '16px', flexWrap: 'wrap' }}>
-                        <div className="itinerary-day-number" style={{
-                          minWidth: '60px',
-                          width: '60px',
-                          height: '60px',
-                          borderRadius: '50%',
-                          background: 'linear-gradient(135deg, #3f51b5, #5c6bc0)',
-                          color: '#fff',
-                          display: 'flex',
-                          alignItems: 'center',
-                          justifyContent: 'center',
-                          fontWeight: 'bold',
-                          fontSize: '18px',
-                          flexShrink: 0,
-                          boxShadow: '0 4px 12px rgba(63, 81, 181, 0.3)'
-                        }}>
-                          {day.dayNumber || day.day || index + 1}
+                  .map((day, index) => {
+                    const dayNumber = day.dayNumber || day.day || index + 1
+                    const dayTitle = day.title || `Day ${dayNumber}`
+
+                    return (
+                      <TourAccordion
+                        key={`${slug}-day-${dayNumber}-${index}`}
+                        title={dayTitle}
+                        headingLevel="h4"
+                        className="tour-accordion--day"
+                        ariaLabel={`Day ${dayNumber}: ${dayTitle}`}
+                        leading={
+                          <span className="itinerary-day-number" aria-hidden="true">
+                            {dayNumber}
+                          </span>
+                        }
+                      >
+                        <div className="itinerary-day-content">
+                          <p className="itinerary-day-description">{day.description}</p>
                         </div>
-                        <div style={{ flex: 1, minWidth: '200px' }}>
-                          <h4 style={{
-                            margin: '0 0 12px 0',
-                            fontSize: '20px',
-                            fontWeight: 'bold',
-                            color: '#1a1a1a'
-                          }}>
-                            {day.title || `Day ${day.dayNumber || day.day || index + 1}`}
-                          </h4>
-                          <p style={{
-                            margin: 0,
-                            lineHeight: '1.6',
-                            color: '#555',
-                            whiteSpace: 'pre-wrap',
-                            wordWrap: 'break-word'
-                          }}>
-                            {day.description}
-                          </p>
-                        </div>
-                      </div>
-                    </div>
-                  ))}
+                      </TourAccordion>
+                    )
+                  })}
               </div>
-            </>
+            </TourAccordion>
           )}
 
-          <h3>Gallery</h3>
-          {tour.photos && tour.photos.length > 0 ? (
-            <Gallery photos={tour.photos} />
-          ) : (
-            <p style={{ color: '#999', fontStyle: 'italic' }}>No gallery images available</p>
-          )}
+          <TourAccordion
+            key={`${slug}-gallery`}
+            title="Gallery"
+            className="tour-accordion--gallery"
+            defaultExpanded
+          >
+            {tour.photos && tour.photos.length > 0 ? (
+              <Gallery photos={tour.photos} />
+            ) : (
+              <p style={{ color: '#999', fontStyle: 'italic' }}>No gallery images available</p>
+            )}
+          </TourAccordion>
 
           {belowImagesSections.length > 0 && (
             <div className="tour-further-info">

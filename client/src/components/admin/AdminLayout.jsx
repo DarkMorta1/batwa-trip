@@ -3,18 +3,18 @@ import { Link, useLocation, useNavigate } from 'react-router-dom'
 import '../../styles/admin.css'
 
 const menuItems = [
-  { path: '/admin/tours', label: 'Tours', icon: '🗺️' },
-  { path: '/admin/blogs', label: 'Blogs', icon: '📝' },
-  { path: '/admin/about', label: 'About Us', icon: '👥' },
-  // { path: '/admin/reviews', label: 'Reviews', icon: '⭐' },
-  // { path: '/admin/vouchers', label: 'Offers & Coupons', icon: '🎫' },
-  { path: '/admin/banner', label: 'Banner Settings', icon: '🎬' },
-  // { path: '/admin/content', label: 'Content Management', icon: '📝' },
-  { path: '/admin/media', label: 'Media Library', icon: '🖼️' },
-  { path: '/admin/seo', label: 'SEO Settings', icon: '🔍' },
-  { path: '/admin/theme', label: 'Branding & Theme', icon: '🎨' },
-  { path: '/admin/settings', label: 'Website Settings', icon: '⚙️' },
-  { path: '/admin/activity', label: 'Activity Logs', icon: '📋' }
+  { path: '/pukar-admin/tours', label: 'Tours', icon: '🗺️' },
+  { path: '/pukar-admin/blogs', label: 'Blogs', icon: '📝' },
+  { path: '/pukar-admin/about', label: 'About Us', icon: '👥' },
+  // { path: '/pukar-admin/reviews', label: 'Reviews', icon: '⭐' },
+  // { path: '/pukar-admin/vouchers', label: 'Offers & Coupons', icon: '🎫' },
+  { path: '/pukar-admin/banner', label: 'Banner Settings', icon: '🎬' },
+  // { path: '/pukar-admin/content', label: 'Content Management', icon: '📝' },
+  { path: '/pukar-admin/media', label: 'Media Library', icon: '🖼️' },
+  { path: '/pukar-admin/seo', label: 'SEO Settings', icon: '🔍' },
+  { path: '/pukar-admin/theme', label: 'Branding & Theme', icon: '🎨' },
+  { path: '/pukar-admin/settings', label: 'Website Settings', icon: '⚙️' },
+  { path: '/pukar-admin/activity', label: 'Activity Logs', icon: '📋' }
 ]
 
 export default function AdminLayout({ children }) {
@@ -25,7 +25,7 @@ export default function AdminLayout({ children }) {
 
   const handleLogout = () => {
     localStorage.removeItem('admin_token')
-    navigate('/admin/login')
+    navigate('/pukar-admin/login')
   }
 
   const toggleMobileMenu = () => {

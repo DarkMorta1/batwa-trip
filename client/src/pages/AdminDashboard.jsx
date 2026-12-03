@@ -34,7 +34,7 @@ export default function AdminDashboard(){
 
   useEffect(()=>{
     // require token or redirect to login
-    if (!localStorage.getItem('admin_token')) return nav('/admin/login')
+    if (!localStorage.getItem('admin_token')) return nav('/pukar-admin/login')
     refreshAll()
   }, [])
 
@@ -51,7 +51,7 @@ export default function AdminDashboard(){
       // Handle 401 errors (unauthorized) - token expired or invalid
       if (vRes.status === 401 || gRes?.status === 401) {
         localStorage.removeItem('admin_token')
-        nav('/admin/login')
+        nav('/pukar-admin/login')
         return
       }
       if (bRes.ok) setBlogs(await bRes.json())
@@ -74,7 +74,7 @@ export default function AdminDashboard(){
     const res = await fetch(url, { method, headers: { 'Content-Type':'application/json', ...authHeaders() }, body: JSON.stringify(blogForm) })
     if (res.status === 401) {
       localStorage.removeItem('admin_token')
-      nav('/admin/login')
+      nav('/pukar-admin/login')
       return
     }
     if (!res.ok) return setMessage('Failed to save blog')
@@ -89,7 +89,7 @@ export default function AdminDashboard(){
     const res = await fetch(`${API}/api/blogs/${id}`, { method:'DELETE', headers: authHeaders() })
     if (res.status === 401) {
       localStorage.removeItem('admin_token')
-      nav('/admin/login')
+      nav('/pukar-admin/login')
       return
     }
     setMessage('Blog deleted')
@@ -104,7 +104,7 @@ export default function AdminDashboard(){
     const res = await fetch(url, { method, headers: { 'Content-Type':'application/json', ...authHeaders() }, body: JSON.stringify(voucherForm) })
     if (res.status === 401) {
       localStorage.removeItem('admin_token')
-      nav('/admin/login')
+      nav('/pukar-admin/login')
       return
     }
     if (!res.ok) return setMessage('Failed to save voucher')
@@ -119,7 +119,7 @@ export default function AdminDashboard(){
     const res = await fetch(`${API}/api/vouchers/${id}`, { method:'DELETE', headers: authHeaders() })
     if (res.status === 401) {
       localStorage.removeItem('admin_token')
-      nav('/admin/login')
+      nav('/pukar-admin/login')
       return
     }
     setMessage('Voucher deleted')
@@ -138,7 +138,7 @@ export default function AdminDashboard(){
     const res = await fetch(url, { method, headers: { 'Content-Type':'application/json', ...authHeaders() }, body: JSON.stringify(tourForm) })
     if (res.status === 401) {
       localStorage.removeItem('admin_token')
-      nav('/admin/login')
+      nav('/pukar-admin/login')
       return
     }
     if (!res.ok) return setMessage('Failed to save tour')
@@ -153,7 +153,7 @@ export default function AdminDashboard(){
     const res = await fetch(`${API}/api/tours/${id}`, { method:'DELETE', headers: authHeaders() })
     if (res.status === 401) {
       localStorage.removeItem('admin_token')
-      nav('/admin/login')
+      nav('/pukar-admin/login')
       return
     }
     setMessage('Tour deleted')
@@ -166,7 +166,7 @@ export default function AdminDashboard(){
     const res = await fetch(`${API}/api/reviews`, { method:'POST', headers: { 'Content-Type':'application/json', ...authHeaders() }, body: JSON.stringify(reviewForm) })
     if (res.status === 401) {
       localStorage.removeItem('admin_token')
-      nav('/admin/login')
+      nav('/pukar-admin/login')
       return
     }
     if (!res.ok) return setMessage('Failed to add review')
@@ -179,7 +179,7 @@ export default function AdminDashboard(){
     const res = await fetch(`${API}/api/reviews/${id}`, { method: 'PUT', headers: { 'Content-Type': 'application/json', ...authHeaders() }, body: JSON.stringify({ approved: approve }) })
     if (res.status === 401) {
       localStorage.removeItem('admin_token')
-      nav('/admin/login')
+      nav('/pukar-admin/login')
       return
     }
     if (!res.ok) return setMessage('Failed to update review')
@@ -191,7 +191,7 @@ export default function AdminDashboard(){
     const res = await fetch(`${API}/api/reviews/${id}`, { method:'DELETE', headers: authHeaders() })
     if (res.status === 401) {
       localStorage.removeItem('admin_token')
-      nav('/admin/login')
+      nav('/pukar-admin/login')
       return
     }
     setMessage('Review deleted')
@@ -200,7 +200,7 @@ export default function AdminDashboard(){
 
   function handleLogout(){
     localStorage.removeItem('admin_token')
-    nav('/admin/login')
+    nav('/pukar-admin/login')
   }
 
   // ----- Upload -----
@@ -212,7 +212,7 @@ export default function AdminDashboard(){
     const res = await fetch(`${API}/api/upload`, { method: 'POST', body: fd, headers: authHeaders() })
     if (res.status === 401) {
       localStorage.removeItem('admin_token')
-      nav('/admin/login')
+      nav('/pukar-admin/login')
       return
     }
     if (!res.ok) return setMessage('Upload failed')
@@ -234,7 +234,7 @@ export default function AdminDashboard(){
       const res = await fetch(`${API}/api/gallery/${id}`, { method: 'DELETE', headers: authHeaders() })
       if (res.status === 401) {
         localStorage.removeItem('admin_token')
-        nav('/admin/login')
+        nav('/pukar-admin/login')
         return
       }
       if (!res.ok) return setMessage('Failed to delete photo')

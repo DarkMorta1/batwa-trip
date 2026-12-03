@@ -9,7 +9,7 @@ export default function Gallery({ photos = [] }){
   const displayed = showAll ? photos : photos.slice(0, 6)
   
   const nav = (d) => {
-    const normalizedPhotos = photos.map(photo => getImageUrl(photo || 'placeholder.jpg'))
+    const normalizedPhotos = photos.map(photo => getImageUrl(photo || 'placeholder.jpg', 400))
     let idx = normalizedPhotos.indexOf(lightbox)
     idx = (idx + d + normalizedPhotos.length) % normalizedPhotos.length
     setLightbox(normalizedPhotos[idx])

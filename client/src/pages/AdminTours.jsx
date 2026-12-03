@@ -14,7 +14,7 @@ export default function AdminTours(){
   const [msg, setMsg] = useState('')
 
   useEffect(()=>{
-    if (!localStorage.getItem('admin_token')) return nav('/admin/login')
+    if (!localStorage.getItem('admin_token')) return nav('/pukar-admin/login')
     fetch(`${API}/api/tours`).then(r=>r.json()).then(setTours)
   }, [])
 

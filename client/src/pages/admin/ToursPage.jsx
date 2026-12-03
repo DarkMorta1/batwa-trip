@@ -382,7 +382,7 @@ export default function ToursPage() {
 
       if (response.status === 401) {
         localStorage.removeItem('admin_token')
-        window.location.href = '/admin/login'
+        window.location.href = '/pukar-admin/login'
         throw new Error('Unauthorized')
       }
 
@@ -433,7 +433,7 @@ export default function ToursPage() {
 
       if (response.status === 401) {
         localStorage.removeItem('admin_token')
-        window.location.href = '/admin/login'
+        window.location.href = '/pukar-admin/login'
         throw new Error('Unauthorized')
       }
 
