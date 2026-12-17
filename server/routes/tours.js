@@ -1,5 +1,6 @@
 const express = require('express')
 const router = express.Router()
+const mongoose = require('mongoose')
 const Tour = require('../models/Tour')
 const { requireAdmin } = require('./middleware')
 const ActivityLog = require('../models/ActivityLog')
@@ -42,7 +43,11 @@ router.get('/', async (req, res) => {
 // GET /api/tours/:id - Get single tour
 router.get('/:id', async (req, res) => {
   try {
-    const tour = await Tour.findById(req.params.id)
+    const conditions = [{ slug: req.params.id }]
+    if (mongoose.Types.ObjectId.isValid(req.params.id)) {
+      conditions.push({ _id: req.params.id })
+    }
+    const tour = await Tour.findOne({ status: 'published', $or: conditions })
     if (!tour) {
       return res.status(404).json({ message: 'Tour not found' })
     }

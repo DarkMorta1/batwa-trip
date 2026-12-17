@@ -136,6 +136,49 @@ export default function Tour(){
   const canonicalUrl = canonicalTourSlug
     ? `https://www.batuwatrip.com/tour/${canonicalTourSlug}`
     : undefined
+  const absoluteTourImage = getImageUrl(tour.img, 1200)
+  const resolvedTourImage = /^https?:\/\//i.test(absoluteTourImage)
+    ? absoluteTourImage
+    : `https://www.batuwatrip.com${absoluteTourImage || '/images/logo.jpg'}`
+  const touristTripJsonLd = {
+    '@context': 'https://schema.org',
+    '@type': 'TouristTrip',
+    name: tour.title,
+    description: descriptionExcerpt,
+    image: resolvedTourImage,
+    url: canonicalUrl,
+    provider: {
+      '@type': 'Organization',
+      '@id': 'https://www.batuwatrip.com/#organization',
+      name: 'Batuwa Trip'
+    },
+    ...(Array.isArray(tour.itinerary) && tour.itinerary.length > 0
+      ? {
+          itinerary: {
+            '@type': 'ItemList',
+            itemListElement: tour.itinerary
+              .slice()
+              .sort((a, b) => (a.dayNumber || a.day || 0) - (b.dayNumber || b.day || 0))
+              .map((day, index) => ({
+                '@type': 'ListItem',
+                position: index + 1,
+                name: day.title || `Day ${day.dayNumber || day.day || index + 1}`,
+                description: day.description || undefined
+              }))
+          }
+        }
+      : {}),
+    ...(tour.showPrice !== false && Number(tour.price) > 0
+      ? {
+          offers: {
+            '@type': 'Offer',
+            priceCurrency: 'NPR',
+            price: Number(tour.price),
+            url: canonicalUrl
+          }
+        }
+      : {})
+  }
 
   const normalizeFurtherInfoSections = (value) => {
     if (Array.isArray(value)) {
@@ -164,6 +207,10 @@ export default function Tour(){
   const furtherInfoSections = normalizeFurtherInfoSections(tour.details?.furtherInfo)
   const belowDescriptionSections = furtherInfoSections.filter(section => section.displayPosition === 'below-description')
   const belowImagesSections = furtherInfoSections.filter(section => section.displayPosition !== 'below-description')
+  const highlightItems = Array.isArray(tour.details?.highlights) ? tour.details.highlights.filter(Boolean) : []
+  const includedItems = Array.isArray(tour.includes) ? tour.includes.filter(Boolean) : []
+  const excludedItems = Array.isArray(tour.excludes) ? tour.excludes.filter(Boolean) : []
+  const requirementItems = Array.isArray(tour.details?.requirements) ? tour.details.requirements.filter(Boolean) : []
 
   const renderFurtherInfoSection = (section, index) => (
     <TourAccordion
@@ -186,124 +233,189 @@ export default function Tour(){
         image={tour.img}
         seo={tour.seo}
         canonical={canonicalUrl}
+        jsonLd={touristTripJsonLd}
       />
       <div className="tour-page" key={slug}>
-      <div className="subpage-container__back"><BackButton onClick={() => nav('/')} /></div>
-
-      <div className="tour-hero" style={{backgroundImage:`url("${getImageUrl(tour.img, 1200)}")`}}>
-        <div className="hero-overlay">
-          <h1>{tour.title}</h1>
-          <p>
-            {tour.location} • {tour.days} days
-            {tour.difficulty && (
-              <span style={{ textTransform: 'capitalize' }}> • {tour.difficulty}</span>
-            )}
-          </p>
-        </div>
-      </div>
-
-      <div className="tour-content">
-        <div className="left">
-          <h2>About this tour</h2>
-          <div className="tour-rich-text" dangerouslySetInnerHTML={{ __html: descriptionHtml }} />
-
-          {belowDescriptionSections.length > 0 && (
-            <div className="tour-further-info tour-further-info--below-description">
-              {belowDescriptionSections.map(renderFurtherInfoSection)}
+        <header className="tour-hero">
+          <img
+            className="tour-hero__image"
+            src={getImageUrl(tour.img, 1600)}
+            alt={`${tour.title} - ${tour.location || 'Nepal'} tour`}
+            width="1600"
+            height="900"
+            fetchPriority="high"
+            decoding="async"
+          />
+          <div className="tour-hero__overlay" />
+          <div className="tour-hero__topbar">
+            <BackButton onClick={() => nav('/')} />
+          </div>
+          <div className="tour-hero__content">
+            <p className="tour-hero__kicker">{tour.location || 'Nepal'}</p>
+            <h1>{tour.title}</h1>
+            <div className="tour-hero__meta" aria-label="Tour information">
+              {tour.location && <span>{tour.location}</span>}
+              {tour.days && <span>{tour.days} days</span>}
+              {tour.difficulty && <span style={{ textTransform: 'capitalize' }}>{tour.difficulty}</span>}
             </div>
-          )}
-          
-          {/* Day-wise Itinerary */}
-          {tour.itinerary && tour.itinerary.length > 0 && (
+          </div>
+        </header>
+
+        <div className="tour-content">
+          <main className="left">
+            <section className="tour-about">
+              <div className="tour-section-heading">
+                <span>01</span>
+                <h2>About this tour</h2>
+              </div>
+              <div className="tour-rich-text" dangerouslySetInnerHTML={{ __html: descriptionHtml }} />
+
+              {highlightItems.length > 0 && (
+                <div className="tour-highlight-grid" aria-label="Tour highlights">
+                  {highlightItems.map((highlight, index) => (
+                    <div className="tour-highlight" key={`${highlight}-${index}`}>
+                      <span aria-hidden="true">{String(index + 1).padStart(2, '0')}</span>
+                      <p>{highlight}</p>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </section>
+
+            {belowDescriptionSections.length > 0 && (
+              <div className="tour-further-info tour-further-info--below-description">
+                {belowDescriptionSections.map(renderFurtherInfoSection)}
+              </div>
+            )}
+
+            {tour.itinerary && tour.itinerary.length > 0 && (
+              <TourAccordion
+                title="Day-by-day itinerary"
+                className="tour-accordion--itinerary"
+                defaultExpanded
+              >
+                <div className="itinerary-timeline">
+                  {tour.itinerary
+                    .slice()
+                    .sort((a, b) => (a.dayNumber || a.day || 0) - (b.dayNumber || b.day || 0))
+                    .map((day, index) => {
+                      const dayNumber = day.dayNumber || day.day || index + 1
+                      const dayTitle = day.title || `Day ${dayNumber}`
+
+                      return (
+                        <TourAccordion
+                          key={`${slug}-day-${dayNumber}-${index}`}
+                          title={dayTitle}
+                          headingLevel="h4"
+                          className="tour-accordion--day"
+                          ariaLabel={`Day ${dayNumber}: ${dayTitle}`}
+                          leading={
+                            <span className="itinerary-day-number" aria-hidden="true">
+                              {String(dayNumber).padStart(2, '0')}
+                            </span>
+                          }
+                        >
+                          <div className="itinerary-day-content">
+                            <p className="itinerary-day-description">{day.description}</p>
+                          </div>
+                        </TourAccordion>
+                      )
+                    })}
+                </div>
+              </TourAccordion>
+            )}
+
+            {(includedItems.length > 0 || excludedItems.length > 0) && (
+              <div className="tour-inclusions">
+                {includedItems.length > 0 && (
+                  <TourAccordion title="What's included" className="tour-accordion--included">
+                    <ul className="tour-list tour-list--included">
+                      {includedItems.map((item, index) => <li key={`${item}-${index}`}>{item}</li>)}
+                    </ul>
+                  </TourAccordion>
+                )}
+                {excludedItems.length > 0 && (
+                  <TourAccordion title="What's excluded" className="tour-accordion--excluded">
+                    <ul className="tour-list tour-list--excluded">
+                      {excludedItems.map((item, index) => <li key={`${item}-${index}`}>{item}</li>)}
+                    </ul>
+                  </TourAccordion>
+                )}
+              </div>
+            )}
+
+            {requirementItems.length > 0 && (
+              <TourAccordion title="Challenges and preparation">
+                <ul className="tour-list">
+                  {requirementItems.map((item, index) => <li key={`${item}-${index}`}>{item}</li>)}
+                </ul>
+              </TourAccordion>
+            )}
+
+            {tour.details?.expenses && (
+              <TourAccordion title="Trip expenses">
+                <p className="itinerary-day-description">{tour.details.expenses}</p>
+              </TourAccordion>
+            )}
+
+            {tour.details?.cancellationPolicy && (
+              <TourAccordion title="Cancellation policy">
+                <p className="itinerary-day-description">{tour.details.cancellationPolicy}</p>
+              </TourAccordion>
+            )}
+
             <TourAccordion
-              title="Tour Itinerary"
-              className="tour-accordion--itinerary"
+              key={`${slug}-gallery`}
+              title="Tour gallery"
+              className="tour-accordion--gallery"
               defaultExpanded
             >
-              <div className="itinerary-timeline">
-                {tour.itinerary
-                  .slice()
-                  .sort((a, b) => (a.dayNumber || a.day || 0) - (b.dayNumber || b.day || 0))
-                  .map((day, index) => {
-                    const dayNumber = day.dayNumber || day.day || index + 1
-                    const dayTitle = day.title || `Day ${dayNumber}`
-
-                    return (
-                      <TourAccordion
-                        key={`${slug}-day-${dayNumber}-${index}`}
-                        title={dayTitle}
-                        headingLevel="h4"
-                        className="tour-accordion--day"
-                        ariaLabel={`Day ${dayNumber}: ${dayTitle}`}
-                        leading={
-                          <span className="itinerary-day-number" aria-hidden="true">
-                            {dayNumber}
-                          </span>
-                        }
-                      >
-                        <div className="itinerary-day-content">
-                          <p className="itinerary-day-description">{day.description}</p>
-                        </div>
-                      </TourAccordion>
-                    )
-                  })}
-              </div>
+              {tour.photos && tour.photos.length > 0 ? (
+                <Gallery photos={tour.photos} />
+              ) : (
+                <p className="tour-empty-state">No gallery images available</p>
+              )}
             </TourAccordion>
-          )}
 
-          <TourAccordion
-            key={`${slug}-gallery`}
-            title="Gallery"
-            className="tour-accordion--gallery"
-            defaultExpanded
-          >
-            {tour.photos && tour.photos.length > 0 ? (
-              <Gallery photos={tour.photos} />
-            ) : (
-              <p style={{ color: '#999', fontStyle: 'italic' }}>No gallery images available</p>
-            )}
-          </TourAccordion>
-
-          {belowImagesSections.length > 0 && (
-            <div className="tour-further-info">
-              <h3>Further Information</h3>
-              {belowImagesSections.map(renderFurtherInfoSection)}
-            </div>
-          )}
-        </div>
-
-        <aside className="right">
-          <div className="box">
-            <h3>Price</h3>
-            {tour.showPrice !== false ? (
-              <div className="price big">RS{tour.price}</div>
-            ) : (
-              <div style={{fontSize:16,fontWeight:700,color:'#2ecc71'}}>
-                Price hidden
+            {belowImagesSections.length > 0 && (
+              <div className="tour-further-info">
+                <div className="tour-section-heading">
+                  <span>02</span>
+                  <h2>Further information</h2>
+                </div>
+                {belowImagesSections.map(renderFurtherInfoSection)}
               </div>
             )}
+          </main>
 
-            <p className="muted" style={{marginTop:12}}>{tour.details?.expenses}</p>
-            <button
-  className="btn"
-  onClick={() => window.open("https://wa.me/9779801113350", "_blank")}
-  style={{ width:'100%', minHeight:'44px', padding:'12px 20px', marginBottom: '8px' }}
->
-  Inquiry Now
-</button>
-
-<button
-  className="btn"
-  onClick={() => window.open("https://forms.gle/vyEDLUAQUj8dSUvt8", "_blank")}
-  style={{ width:'100%', minHeight:'44px', padding:'12px 20px' }}
->
-  Book Now
-</button>
-
-
-          </div>
-        </aside>
-      </div>
+          <aside className="right" aria-label="Booking information">
+            <div className="box tour-booking-card">
+              <span className="tour-booking-card__label">Starting from</span>
+              {tour.showPrice !== false ? (
+                <div className="price big"><span>NPR</span>{tour.price}</div>
+              ) : (
+                <div className="tour-booking-card__hidden">Price hidden</div>
+              )}
+              {tour.details?.expenses && (
+                <p className="tour-booking-card__summary">{tour.details.expenses}</p>
+              )}
+              <button
+                className="btn tour-booking-card__primary"
+                type="button"
+                onClick={() => window.open("https://forms.gle/vyEDLUAQUj8dSUvt8", "_blank", "noopener,noreferrer")}
+              >
+                Book this trip
+              </button>
+              <button
+                className="btn tour-booking-card__secondary"
+                type="button"
+                onClick={() => window.open("https://wa.me/9779801113350", "_blank", "noopener,noreferrer")}
+              >
+                Send an inquiry
+              </button>
+            </div>
+          </aside>
+        </div>
       </div>
     </>
   )

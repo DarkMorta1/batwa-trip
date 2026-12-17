@@ -154,10 +154,13 @@ export default function App() {
 
 function NotFound() {
   return (
-    <div style={{ padding: 40, color: '#fff', textAlign: 'center' }}>
-      <h1>Page not found</h1>
-      <p>The page you requested does not exist.</p>
-      <Link to="/">Return to Batuwa Trip</Link>
-    </div>
+    <>
+      <SEOHead page="404" title="Page Not Found | Batuwa Trip" description="The page you requested could not be found." noindex />
+      <div style={{ padding: 40, color: '#fff', textAlign: 'center' }}>
+        <h1>Page not found</h1>
+        <p>The page you requested does not exist.</p>
+        <Link to="/">Return to Batuwa Trip</Link>
+      </div>
+    </>
   )
 }

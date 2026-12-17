@@ -214,7 +214,7 @@ export default function Home() {
                       loading="lazy"
                       decoding="async"
                       onError={(e) => {
-                        e.target.src = '/images/placeholder.jpg'
+                        e.target.src = '/images/logo.jpg'
                       }}
                     />
                     <div className="latest-blogs__featured-badge">TRAVEL</div>
@@ -246,7 +246,7 @@ export default function Home() {
                         loading="lazy"
                         decoding="async"
                         onError={(e) => {
-                          e.target.src = '/images/placeholder.jpg'
+                          e.target.src = '/images/logo.jpg'
                         }}
                       />
                       <div className="latest-blogs__rail-copy">

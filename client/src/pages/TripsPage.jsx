@@ -48,7 +48,7 @@ export default function TripsPage(){
         <BackButton onClick={() => nav(-1)} />
       </div>
 
-      <h2 className="public-page-heading">{title}</h2>
+      <h1 className="public-page-heading">{title}</h1>
 
       <div className="search-bar" style={{ margin: '12px 0 20px' }}>
         <input

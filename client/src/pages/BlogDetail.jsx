@@ -88,6 +88,20 @@ export default function BlogDetail(){
     : []
   const articleSections = buildArticleSections(content, articleImages)
   const scrollToArticle = () => articleRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+  const absoluteArticleImage = /^https?:\/\//i.test(imageUrl)
+    ? imageUrl
+    : `https://www.batuwatrip.com${imageUrl || '/images/logo.jpg'}`
+  const parsedDate = blog.date ? new Date(blog.date) : null
+  const articleJsonLd = {
+    '@context': 'https://schema.org',
+    '@type': 'Article',
+    headline: blog.title,
+    description: blog.excerpt || contentDescription || blog.title,
+    image: absoluteArticleImage,
+    mainEntityOfPage: `https://www.batuwatrip.com/blog/${blogSlug}`,
+    ...(blog.author ? { author: { '@type': 'Person', name: blog.author } } : {}),
+    ...(parsedDate && !Number.isNaN(parsedDate.getTime()) ? { datePublished: parsedDate.toISOString() } : {})
+  }
 
   return (
     <>
@@ -98,6 +112,7 @@ export default function BlogDetail(){
         image={blog.thumb}
         canonical={`/blog/${blogSlug}`}
         seo={blog.seo}
+        jsonLd={articleJsonLd}
       />
       <div className="subpage-page blog-detail-page">
         <article className="blog-detail">

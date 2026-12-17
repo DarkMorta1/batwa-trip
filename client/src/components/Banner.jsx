@@ -59,6 +59,15 @@ export default function Banner() {
         className="hero__image"
         style={{ backgroundImage: `url("${getImageUrl(currentImage, 1400)}")` }}
       >
+        <img
+          src={getImageUrl(currentImage, 1400)}
+          alt={`${bannerData.title} - Himalayan tours and travel experiences in Nepal`}
+          className="hero__background-image"
+          width="1400"
+          height="934"
+          fetchPriority="high"
+          decoding="async"
+        />
         <img src="/images/logo.jpg" alt="Batuwa Trip" className="hero__logo" />
         <div className="hero__overlay">
           <div className="hero__brand">

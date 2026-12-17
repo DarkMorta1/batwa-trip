@@ -71,6 +71,58 @@ function getSeoText(value) {
   return typeof value === 'string' ? value.trim() : ''
 }
 
+function upsertJsonLd(data) {
+  let element = document.head.querySelector('script[data-seo-jsonld]')
+  if (!element) {
+    element = document.createElement('script')
+    element.type = 'application/ld+json'
+    element.setAttribute('data-seo-jsonld', 'true')
+    document.head.appendChild(element)
+  }
+
+  if (!data) {
+    element.remove()
+    return
+  }
+  element.textContent = JSON.stringify(data)
+}
+
+function buildBreadcrumbJsonLd(pathname, canonicalUrl, title) {
+  const labels = [
+    ['/trips/', 'Trips'],
+    ['/gallery', 'Gallery'],
+    ['/blogs', 'Travel Blogs'],
+    ['/blog/', 'Travel Blogs'],
+    ['/about', 'About Us'],
+    ['/tour/', 'Trips']
+  ]
+  const match = labels.find(([path]) => pathname === path || pathname.startsWith(path))
+  if (!match) return null
+
+  const items = [
+    { '@type': 'ListItem', position: 1, name: 'Home', item: `${SITE_URL}/` }
+  ]
+
+  if (pathname.startsWith('/tour/')) {
+    items.push({ '@type': 'ListItem', position: 2, name: 'Trips', item: `${SITE_URL}/trips/all` })
+  } else if (pathname.startsWith('/blog/')) {
+    items.push({ '@type': 'ListItem', position: 2, name: 'Travel Blogs', item: `${SITE_URL}/blogs` })
+  }
+
+  items.push({
+    '@type': 'ListItem',
+    position: items.length + 1,
+    name: getSeoText(title)?.replace(/\s*\|\s*Batuwa Trip\s*$/i, '') || match[1],
+    item: canonicalUrl
+  })
+
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: items
+  }
+}
+
 export default function SEOHead({
   page = 'home',
   title = 'Batuwa Trip',
@@ -78,7 +130,8 @@ export default function SEOHead({
   image = '/images/logo.jpg',
   noindex = false,
   canonical,
-  seo
+  seo,
+  jsonLd
 }) {
   useEffect(() => {
     let active = true
@@ -131,11 +184,21 @@ export default function SEOHead({
       upsertMeta('property', 'og:image', resolvedImage)
       upsertMeta('property', 'og:url', resolvedCanonical)
       upsertMeta('property', 'og:type', 'website')
+      upsertMeta('property', 'og:site_name', 'Batuwa Trip')
       upsertMeta('name', 'twitter:card', 'summary_large_image')
       upsertMeta('name', 'twitter:title', resolvedOgTitle)
       upsertMeta('name', 'twitter:description', resolvedOgDescription)
       upsertMeta('name', 'twitter:image', resolvedImage)
       upsertLink('canonical', resolvedCanonical)
+
+      const breadcrumb = buildBreadcrumbJsonLd(window.location.pathname, resolvedCanonical, resolvedTitle)
+      if (jsonLd || breadcrumb) {
+        upsertJsonLd(jsonLd && breadcrumb
+          ? { '@context': 'https://schema.org', '@graph': [jsonLd, breadcrumb] }
+          : jsonLd || breadcrumb)
+      } else {
+        upsertJsonLd(null)
+      }
     }
 
     fetch(`${API}/api/seo/${page}`)
@@ -151,7 +214,7 @@ export default function SEOHead({
       })
 
     return () => { active = false }
-  }, [page, title, description, image, noindex, canonical, seo])
+  }, [page, title, description, image, noindex, canonical, seo, jsonLd])
 
   return null
 }

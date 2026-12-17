@@ -46,10 +46,12 @@ export default function TravelCard({ tour, variant }) {
         <img 
           src={getImageUrl(tour.img || 'placeholder.jpg', 600)}
           alt={tour.title}
+          width="600"
+          height="400"
           loading="lazy"
           decoding="async"
           onError={(e) => {
-            e.target.src = '/images/placeholder.jpg'
+            e.target.src = '/images/logo.jpg'
           }}
         />
         <div className="trend-card__media-badges">

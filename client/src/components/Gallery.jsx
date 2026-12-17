@@ -25,10 +25,12 @@ export default function Gallery({ photos = [] }){
               <img 
                 src={photoSrc} 
                 alt={`Gallery ${i + 1}`}
+                width="400"
+                height="300"
                 loading="lazy"
                 decoding="async"
                 onError={(e) => {
-                  e.target.src = '/images/placeholder.jpg'
+                  e.target.src = '/images/logo.jpg'
                 }}
               />
               <div className="gallery-overlay">View</div>
