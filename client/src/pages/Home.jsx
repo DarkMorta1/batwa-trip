@@ -136,7 +136,6 @@ export default function Home() {
       <section id="trips" className="section section--trips">
         <div className="section__heading trips-header">
           <div className="trips-header__title-wrap">
-            <span className="trips-header__dot" aria-hidden="true" />
             <h2 className="section__title section__title--strong">Trips</h2>
           </div>
           <a

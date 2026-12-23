@@ -935,14 +935,6 @@ img { display: block; width: 100%; height: auto; border-radius: var(--radius); }
   align-items: center;
   gap: 10px;
 }
-.trips-header__dot {
-  width: 10px;
-  height: 10px;
-  background: #eb4d89;
-  border-radius: 50%;
-  display: inline-block;
-  box-shadow: 0 0 0 3px rgba(235, 77, 137, 0.12);
-}
 .trips-header__subtitle {
   margin: 0 0 18px;
   color: rgba(17, 24, 39, 0.72);
@@ -4198,5 +4190,51 @@ a {
   .tour-page *::after {
     scroll-behavior: auto !important;
     transition-duration: 0.01ms !important;
+  }
+}
+
+.home-page .section__title,
+.home-page .latest-blogs__title,
+.home-page .home-reviews__title {
+  font-family: 'Manrope', sans-serif;
+  font-size: clamp(1.5rem, 2.4vw, 1.75rem);
+  font-weight: 700;
+  letter-spacing: -0.025em;
+  line-height: 1.2;
+  color: #172033;
+  text-transform: none;
+}
+
+body:has(.home-page) {
+  padding-bottom: 0;
+}
+
+.page:has(.home-page) {
+  display: flex;
+  min-height: 100vh;
+  min-height: 100svh;
+  flex-direction: column;
+}
+
+.page:has(.home-page) > .content {
+  display: flex;
+  flex: 1 0 auto;
+  flex-direction: column;
+  margin-bottom: 0;
+}
+
+.page:has(.home-page) .home-page {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+}
+
+.page:has(.home-page) + .bottom-nav {
+  bottom: calc(24px + env(safe-area-inset-bottom, 0px));
+}
+
+@media (max-width: 700px) {
+  .page:has(.home-page) + .bottom-nav {
+    bottom: calc(8px + env(safe-area-inset-bottom, 0px));
   }
 }

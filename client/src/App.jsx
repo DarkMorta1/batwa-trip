@@ -49,6 +49,7 @@ function getPageTitle(pathname) {
 function BottomNav() {
   const { pathname } = useLocation()
   const [heroActive, setHeroActive] = useState(pathname === '/')
+  const [footerActive, setFooterActive] = useState(false)
 
   useEffect(() => {
     if (pathname !== '/') {
@@ -70,8 +71,28 @@ function BottomNav() {
     return () => observer.disconnect()
   }, [pathname])
 
+  useEffect(() => {
+    if (pathname !== '/') {
+      setFooterActive(false)
+      return undefined
+    }
+
+    const footer = document.querySelector('.home-page .site-footer')
+    if (!footer) {
+      setFooterActive(false)
+      return undefined
+    }
+
+    const observer = new IntersectionObserver(([entry]) => {
+      setFooterActive(entry.isIntersecting)
+    }, { rootMargin: '0px 0px 110px 0px', threshold: 0 })
+
+    observer.observe(footer)
+    return () => observer.disconnect()
+  }, [pathname])
+
   return (
-    <nav className={`bottom-nav ${heroActive ? 'bottom-nav--hidden' : ''}`}>
+    <nav className={`bottom-nav ${heroActive || (pathname === '/' && footerActive) ? 'bottom-nav--hidden' : ''}`}>
       {navItems.map(item => {
         const isActive = pathname === item.path
         const Tag = item.disabled ? 'button' : Link
